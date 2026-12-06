@@ -1,6 +1,6 @@
 Cara membuka program-nya:
-1.Buka folder build
-2.Buka file .exe
+1.Install kasir_gui.exe nya di GitHub Saya/RepositoryLabAlgo/Release ,atau pada link berikut
+https://github.com/Shiderox/LabAlgoritmaTI26PA_AdamSukmaFajar_2620310024_Semester1/releases/tag/Qt
 
 Kode logika dibuat sendiri oleh saya,yaitu pada 
 

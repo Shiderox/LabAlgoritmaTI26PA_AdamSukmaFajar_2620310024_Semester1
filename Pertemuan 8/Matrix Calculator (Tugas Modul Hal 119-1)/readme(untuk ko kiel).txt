@@ -1,7 +1,6 @@
-Cara membuka aplikasinya :
-
-- Buka folder build
-- Buka .exe MatrixApp
+Cara membuka program-nya:
+1.Install MatrixCalculator.exe nya di GitHub Saya/RepositoryLabAlgo/Release ,atau pada link berikut
+https://github.com/Shiderox/LabAlgoritmaTI26PA_AdamSukmaFajar_2620310024_Semester1/releases/tag/Qt
 
 Kode Logika dibuat oleh saya sendiri yaitu pada 
 
