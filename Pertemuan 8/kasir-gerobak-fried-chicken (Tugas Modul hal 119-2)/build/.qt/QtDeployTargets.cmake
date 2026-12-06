@@ -1,0 +1,7 @@
+set(__QT_DEPLOY_TARGETS "kasir_konsol;kasir_gui")
+set(__QT_DEPLOY_TARGET_kasir_konsol_FILE "D:/Campus/Assignment Semester 1/Lab Algoritma Semester 1/Pertemuan 8/kasir-gerobak-fried-chicken (Tugas Modul hal 119-2)/build/kasir_konsol.exe")
+set(__QT_DEPLOY_TARGET_kasir_konsol_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_kasir_konsol_RUNTIME_DLLS "")
+set(__QT_DEPLOY_TARGET_kasir_gui_FILE "D:/Campus/Assignment Semester 1/Lab Algoritma Semester 1/Pertemuan 8/kasir-gerobak-fried-chicken (Tugas Modul hal 119-2)/build/kasir_gui.exe")
+set(__QT_DEPLOY_TARGET_kasir_gui_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_kasir_gui_RUNTIME_DLLS "C:/Qt/6.12.1/msvc2022_64/bin/Qt6WebEngineWidgets.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6WebEngineCore.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6WebChannel.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6Positioning.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6PrintSupport.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6QuickWidgets.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6Widgets.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6Quick.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6OpenGL.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6Gui.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6QmlMeta.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6QmlModels.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6QmlWorkerScript.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6Qml.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6Network.dll;C:/Qt/6.12.1/msvc2022_64/bin/Qt6Core.dll")

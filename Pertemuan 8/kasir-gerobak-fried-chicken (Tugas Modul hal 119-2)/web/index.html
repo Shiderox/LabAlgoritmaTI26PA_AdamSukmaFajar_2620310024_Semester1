@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kasir Gerobak Fried Chicken</title>
+    <style>{{CSS}}</style>
+</head>
+<body>
+    <header class="atas">
+        <h1>Gerobak Fried Chicken</h1>
+        <span>Kasir</span>
+    </header>
+
+    <main class="isi">
+        <section class="kolom">
+            <div class="panel">
+                <h2>Menu</h2>
+                {{MENU}}
+            </div>
+
+            <div class="panel">
+                <h2>Input Pembelian</h2>
+                <p class="info">Jenis dipilih: <strong>{{JENIS_DIPILIH}}</strong></p>
+                <div class="stepper">
+                    <a href="aksi:kurang">−</a>
+                    <span>{{QTY}}</span>
+                    <a href="aksi:lebih">+</a>
+                </div>
+                <a class="btn-utama" href="aksi:tambah">Tambah ke Pesanan</a>
+                <p class="pesan">{{PESAN}}</p>
+            </div>
+        </section>
+
+        <section class="kolom">
+            <div class="panel tabel-panel">
+                <h2>Ringkasan Pembelian</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NO</th>
+                            <th>Jenis</th>
+                            <th class="kanan">Harga/Pcs</th>
+                            <th class="kanan">Quantity</th>
+                            <th class="kanan">Jumlah Harga</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>{{BARIS}}</tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <div class="baris"><span>Jumlah bayar</span><span>{{JUMLAH_BAYAR}}</span></div>
+                <div class="baris"><span>PPN 10%</span><span>{{PPN}}</span></div>
+                <div class="baris total"><span>Total bayar</span><span>{{TOTAL_BAYAR}}</span></div>
+                <a class="btn-sekunder" href="aksi:reset">Reset Pesanan</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

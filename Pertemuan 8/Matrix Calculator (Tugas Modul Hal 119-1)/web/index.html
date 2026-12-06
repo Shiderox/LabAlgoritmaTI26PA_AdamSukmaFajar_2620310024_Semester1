@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix Calculator</title>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<style>
+  :root {
+    --kertas: #f2f4f7;
+    --panel: #ffffff;
+    --tinta: #1b2a41;
+    --lembut: #5b6b82;
+    --garis: #cfd6e0;
+    --sel: #f7f9fc;
+    --aksen: #2f5bea;
+    --di-aksen: #ffffff;
+    --galat: #b42318;
+    --galat-bg: #fdecea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --kertas: #12171f;
+      --panel: #1a212c;
+      --tinta: #e6ebf2;
+      --lembut: #9aa8bc;
+      --garis: #34404f;
+      --sel: #222b38;
+      --aksen: #7aa2ff;
+      --di-aksen: #0d1320;
+      --galat: #ff9b8f;
+      --galat-bg: #3a1d1a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 18px 24px 28px;
+    background: var(--kertas);
+    color: var(--tinta);
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+  }
+
+  /* Lebar penuh: tidak ada batas lebar maksimum */
+  main { width: 100%; }
+
+  .kepala {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: 2px 18px; margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0;
+    font-family: "Cambria", Georgia, serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+  }
+  .sub { margin: 0; color: var(--lembut); }
+
+  .math { font-family: "Cambria Math", "Cambria", "Segoe UI Symbol", serif; }
+
+  .kartu {
+    background: var(--panel);
+    border: 1px solid var(--garis);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
+  /* Baris atas: Operasi dan Ukuran berdampingan */
+  .baris-atas { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+  .baris-atas .kartu { flex: 1 1 380px; }
+  .judul-kartu { margin-bottom: 10px; font-weight: 600; }
+
+  /* Pilihan operasi */
+  .operasi { display: inline-flex; border: 1px solid var(--garis); border-radius: 10px; overflow: hidden; }
+  .operasi button {
+    width: 68px; height: 44px;
+    border: 0; border-right: 1px solid var(--garis);
+    background: var(--sel); color: var(--tinta);
+    font: 600 1.5rem "Cambria Math", "Cambria", serif;
+    cursor: pointer;
+  }
+  .operasi button:last-child { border-right: 0; }
+  .operasi button[aria-pressed="true"] { background: var(--aksen); color: var(--di-aksen); }
+
+  .petunjuk { margin: 10px 0 0; color: var(--lembut); font-size: 0.95rem; }
+
+  /* Ukuran matriks */
+  .ukuran { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .ukuran label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--lembut); }
+  .ukuran input {
+    width: 84px; height: 38px; padding: 0 10px;
+    border: 1px solid var(--garis); border-radius: 8px;
+    background: var(--sel); color: var(--tinta);
+    font: 1rem "Segoe UI", sans-serif;
+  }
+  .ukuran input:disabled { opacity: 0.55; }
+
+  /* ---------- Panggung: A  ±  B  =  C, selalu satu baris mendatar ----------
+     Ukuran kotak diatur JavaScript lewat variabel --sel-l, --sel-t, --huruf, --jarak.
+     Kalau masih belum muat, panggung bisa digulir ke samping. */
+  .panggung {
+    --sel-l: 58px;
+    --sel-t: 42px;
+    --huruf: 17px;
+    --jarak: 6px;
+
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-evenly;   /* sebar merata; otomatis rata kiri bila perlu digulir */
+    gap: 14px;
+    overflow-x: auto;
+    padding: 2px 0 12px;
+  }
+  .panggung::-webkit-scrollbar { height: 10px; }
+  .panggung::-webkit-scrollbar-thumb { background: var(--garis); border-radius: 6px; }
+  .panggung::-webkit-scrollbar-track { background: transparent; }
+
+  figure { flex: none; margin: 0; text-align: center; }
+  figcaption { margin-bottom: 6px; font-size: 0.9rem; color: var(--lembut); white-space: nowrap; }
+
+  .simbol {
+    flex: none; width: 32px; text-align: center;
+    padding-top: 26px;   /* sejajar dengan tengah matriks, bukan tengah judul */
+    font: 400 2rem "Cambria Math", "Cambria", serif;
+    color: var(--lembut);
+  }
+
+  /* Kurung matriks asli: [ ... ] */
+  .matriks {
+    position: relative;
+    display: grid;
+    gap: var(--jarak);
+    padding: 10px 14px;
+  }
+  .matriks::before, .matriks::after {
+    content: "";
+    position: absolute; top: 0; bottom: 0; width: 9px;
+    border: 2.5px solid var(--tinta);
+  }
+  .matriks::before { left: 0; border-right: 0; }
+  .matriks::after  { right: 0; border-left: 0; }
+
+  .matriks input, .matriks .hasil {
+    width: var(--sel-l); height: var(--sel-t);
+    min-width: 0; padding: 0;
+    border: 1px solid var(--garis); border-radius: 6px;
+    background: var(--sel); color: var(--tinta);
+    text-align: center;
+    font-family: "Cambria Math", "Cambria", serif;
+    font-size: var(--huruf);
+  }
+  .matriks .hasil {
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    border-color: transparent; background: transparent;
+    color: var(--aksen); font-weight: 700;
+  }
+  .matriks .hasil.kosong { color: var(--garis); font-weight: 400; }
+
+  /* Panah naik-turun disembunyikan supaya angka tidak terpotong di kotak kecil */
+  .matriks input[type="number"]::-webkit-inner-spin-button,
+  .matriks input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* Tombol & pesan */
+  .aksi { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .tombol {
+    height: 42px; padding: 0 28px;
+    border: 0; border-radius: 10px;
+    background: var(--aksen); color: var(--di-aksen);
+    font: 600 1rem "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  .tombol:disabled { opacity: 0.5; cursor: default; }
+  .tombol.sekunder {
+    background: transparent; color: var(--tinta);
+    border: 1px solid var(--garis);
+  }
+  #galat {
+    display: none;
+    margin-top: 14px; padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--galat-bg); color: var(--galat);
+    font-size: 0.95rem;
+  }
+
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
+
+  ::-webkit-scrollbar 
+  {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="kepala">
+    <h1>Matrix Calculator</h1>
+    <p class="sub"></p>
+  </header>
+
+  <div class="baris-atas">
+    <section class="kartu" aria-labelledby="judul-operasi">
+      <div id="judul-operasi" class="judul-kartu">Operasi</div>
+      <div class="operasi" role="group" aria-label="Pilih operasi">
+        <button data-op="1" aria-pressed="true"  title="Penjumlahan">+</button>
+        <button data-op="2" aria-pressed="false" title="Pengurangan">−</button>
+        <button data-op="3" aria-pressed="false" title="Perkalian">×</button>
+      </div>
+      <p class="petunjuk math" id="petunjuk"></p>
+    </section>
+
+    <section class="kartu" aria-labelledby="judul-ukuran">
+      <div id="judul-ukuran" class="judul-kartu">Ukuran matriks (maksimal 10)</div>
+      <div class="ukuran">
+        <label>Baris A <input type="number" id="mA" min="1" max="10" value="2"></label>
+        <label>Kolom A <input type="number" id="nA" min="1" max="10" value="2"></label>
+        <label>Baris B <input type="number" id="mB" min="1" max="10" value="2" disabled></label>
+        <label>Kolom B <input type="number" id="nB" min="1" max="10" value="2" disabled></label>
+      </div>
+    </section>
+  </div>
+
+  <section class="kartu" aria-label="Isi matriks dan hasil">
+    <div class="panggung" id="panggung">
+      <figure>
+        <figcaption>Matriks A (<span id="ukA">2 × 2</span>)</figcaption>
+        <div class="matriks" id="gridA"></div>
+      </figure>
+
+      <div class="simbol" id="simbolOp" aria-hidden="true">+</div>
+
+      <figure>
+        <figcaption>Matriks B (<span id="ukB">2 × 2</span>)</figcaption>
+        <div class="matriks" id="gridB"></div>
+      </figure>
+
+      <div class="simbol" aria-hidden="true">=</div>
+
+      <figure>
+        <figcaption>Hasil C (<span id="ukC">2 × 2</span>)</figcaption>
+        <div class="matriks" id="gridC" aria-live="polite"></div>
+      </figure>
+    </div>
+
+    <div class="aksi">
+      <button class="tombol" id="tombolHitung" disabled>Hitung</button>
+      <button class="tombol sekunder" id="tombolReset">Kosongkan isi</button>
+    </div>
+    <div id="galat" role="alert"></div>
+  </section>
+</main>
+
+<script>
+  const MAKS = 10;
+  const AWAL_A = [["0", "0"], ["0", "0"]];
+  const AWAL_B = [["0", "0"], ["0", "0"]];
+
+  // Pengaturan ukuran kotak otomatis (dalam px)
+  const SEL_MIN = 28;        // kotak tidak dikecilkan lebih dari ini, sisanya digulir
+  const SEL_MAKS = 64;       // kotak tidak dibesarkan lebih dari ini
+  const PAD_X = 14;          // jarak kiri/kanan di dalam kurung matriks
+  const GAP_BLOK = 14;       // jarak antar blok (A, simbol, B, simbol, C)
+  const LEBAR_SIMBOL = 32;
+
+  const INFO = {
+    1: { simbol: "+", teks: "Cᵢⱼ = Aᵢⱼ + Bᵢⱼ" },
+    2: { simbol: "−", teks: "Cᵢⱼ = Aᵢⱼ − Bᵢⱼ" },
+    3: { simbol: "×", teks: "Cᵢⱼ = Σₖ Aᵢₖ × Bₖⱼ" }
+  };
+
+  let operasi = 1;
+  let jembatan = null;
+  let dim = { n: 2, nB: 2, nC: 2 };   // jumlah kolom A, B, dan C saat ini
+
+  const $ = (id) => document.getElementById(id);
+
+  function jepit(nilai) {
+    const n = parseInt(nilai, 10);
+    if (Number.isNaN(n) || n < 1) return 1;
+    return Math.min(n, MAKS);
+  }
+
+  // Hitung ukuran kotak supaya A, B, dan C muat dalam satu baris.
+  // Semakin banyak kolom, semakin kecil kotaknya (minimal SEL_MIN).
+  function ukurKotak() {
+    const p = $("panggung");
+    const lebar = p.clientWidth;
+    const kolom = dim.n + dim.nB + dim.nC;
+    const jarak = kolom > 20 ? 3 : kolom > 12 ? 4 : 6;
+
+    const tetap = 6 * PAD_X + 2 * LEBAR_SIMBOL + 4 * GAP_BLOK + (kolom - 3) * jarak;
+    const s = Math.max(SEL_MIN, Math.min(SEL_MAKS, Math.floor((lebar - tetap) / kolom)));
+
+    p.style.setProperty("--sel-l", s + "px");
+    p.style.setProperty("--sel-t", Math.max(26, Math.min(44, Math.round(s * 0.75))) + "px");
+    p.style.setProperty("--huruf", Math.max(12, Math.min(18, Math.round(s * 0.4))) + "px");
+    p.style.setProperty("--jarak", jarak + "px");
+  }
+
+  function bacaGrid(id) {
+    const g = $(id);
+    const kol = Number(g.dataset.kol);
+    const sel = [...g.querySelectorAll("input")].map((i) => i.value.trim());
+    const hasil = [];
+    for (let i = 0; i < sel.length; i += kol) hasil.push(sel.slice(i, i + kol));
+    return hasil;
+  }
+
+  // Bangun ulang grid isian, tapi pertahankan angka yang sudah diketik.
+  function bangunGrid(id, baris, kolom, awal) {
+    const g = $(id);
+    const lama = g.dataset.kol ? bacaGrid(id) : awal;
+
+    g.innerHTML = "";
+    g.dataset.kol = kolom;
+    g.style.gridTemplateColumns = `repeat(${kolom}, var(--sel-l))`;
+
+    const nama = id === "gridA" ? "A" : "B";
+    for (let i = 0; i < baris; i++) {
+      for (let j = 0; j < kolom; j++) {
+        const kotak = document.createElement("input");
+        kotak.type = "number";
+        kotak.step = "1";
+        kotak.value = lama[i] && lama[i][j] !== undefined ? lama[i][j] : "0";
+        kotak.setAttribute("aria-label", `${nama}, baris ${i + 1}, kolom ${j + 1}`);
+        g.appendChild(kotak);
+      }
+    }
+  }
+
+  function tampilHasil(baris, kolom, data) {
+    const g = $("gridC");
+    g.innerHTML = "";
+    g.style.gridTemplateColumns = `repeat(${kolom}, var(--sel-l))`;
+    for (let i = 0; i < baris; i++) {
+      for (let j = 0; j < kolom; j++) {
+        const sel = document.createElement("div");
+        sel.className = "hasil" + (data ? "" : " kosong");
+        if (data) {
+          const teks = String(data[i][j]);
+          sel.textContent = teks;
+          sel.title = teks;   // arahkan kursor untuk melihat angka lengkap
+          // Angka panjang dikecilkan sedikit supaya tetap muat di kotak
+          if (teks.length > 3) {
+            sel.style.fontSize = `calc(var(--huruf) * ${Math.max(0.55, 3.2 / teks.length)})`;
+          }
+        } else {
+          sel.textContent = "?";
+        }
+        g.appendChild(sel);
+      }
+    }
+  }
+
+  function tampilGalat(pesan) {
+    const kotak = $("galat");
+    kotak.textContent = pesan;
+    kotak.style.display = pesan ? "block" : "none";
+  }
+
+  // Samakan ukuran B dan C dengan pilihan operasi.
+  function sinkron() {
+    const m = jepit($("mA").value);
+    const n = jepit($("nA").value);
+    const mB = operasi === 3 ? n : m;
+    const nB = operasi === 3 ? jepit($("nB").value) : n;
+    const nC = operasi === 3 ? nB : n;
+
+    $("mA").value = m;
+    $("nA").value = n;
+    $("mB").value = mB;
+    $("nB").value = nB;
+    $("nB").disabled = operasi !== 3;
+
+    dim = { n, nB, nC };
+    ukurKotak();
+
+    bangunGrid("gridA", m, n, AWAL_A);
+    bangunGrid("gridB", mB, nB, AWAL_B);
+    tampilHasil(m, nC, null);
+
+    $("ukA").textContent = `${m} × ${n}`;
+    $("ukB").textContent = `${mB} × ${nB}`;
+    $("ukC").textContent = `${m} × ${nC}`;
+    tampilGalat("");
+  }
+
+  function pilihOperasi(op) {
+    operasi = op;
+    document.querySelectorAll(".operasi button").forEach((b) => {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.op) === op));
+    });
+    $("simbolOp").textContent = INFO[op].simbol;
+    $("petunjuk").textContent = INFO[op].teks;
+    sinkron();
+  }
+
+  // Memanggil fungsi C++ dan menunggu sampai selesai (dibungkus Promise agar bisa di-await).
+  function panggil(nama, ...argumen) {
+    return new Promise((selesai) => jembatan[nama](...argumen, selesai));
+  }
+
+  async function hitung() {
+    if (!jembatan) {
+      tampilGalat("Halaman ini belum terhubung ke C++. Buka lewat aplikasi MatrixCalculator.");
+      return;
+    }
+
+    const A = bacaGrid("gridA");
+    const B = bacaGrid("gridB");
+
+    const semua = [...A.flat(), ...B.flat()];
+    if (semua.some((v) => v === "" || !Number.isInteger(Number(v)))) {
+      tampilGalat("Semua kotak harus berisi bilangan bulat.");
+      return;
+    }
+
+    const b = A.length;      // baris A
+    const k = A[0].length;   // kolom A
+    const K = B[0].length;   // kolom B
+
+    // 1. Isi array matrix_A dan matrix_B di C++, satu kotak per panggilan
+    const tugas = [];
+    for (let i = 0; i < b; i++) {
+      for (let j = 0; j < k; j++) tugas.push(panggil("isiA", i, j, Number(A[i][j])));
+    }
+    for (let i = 0; i < B.length; i++) {
+      for (let j = 0; j < K; j++) tugas.push(panggil("isiB", i, j, Number(B[i][j])));
+    }
+    await Promise.all(tugas);
+
+    // 2. Jalankan fungsi void: penjumlahan / pengurangan / perkalian
+    await panggil("jalankan", operasi, b, k, K);
+
+    // 3. Ambil isi matrix_C dari C++
+    const kolomC = operasi === 3 ? K : k;
+    const data = [];
+    for (let i = 0; i < b; i++) {
+      const baris = [];
+      for (let j = 0; j < kolomC; j++) baris.push(await panggil("ambilC", i, j));
+      data.push(baris);
+    }
+
+    tampilGalat("");
+    tampilHasil(b, kolomC, data);
+  }
+
+  function kosongkan() {
+    document.querySelectorAll(".matriks input").forEach((i) => (i.value = "0"));
+    tampilHasil(Number($("mA").value), dim.nC, null);
+    tampilGalat("");
+  }
+
+  document.querySelectorAll(".operasi button").forEach((b) =>
+    b.addEventListener("click", () => pilihOperasi(Number(b.dataset.op)))
+  );
+  ["mA", "nA", "nB"].forEach((id) => $(id).addEventListener("change", sinkron));
+  $("tombolHitung").addEventListener("click", hitung);
+  $("tombolReset").addEventListener("click", kosongkan);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") hitung();
+  });
+
+  // Ukuran kotak ikut menyesuaikan saat jendela diubah ukurannya
+  window.addEventListener("resize", ukurKotak);
+
+  pilihOperasi(1);
+
+  // Hubungkan ke objek C++ bernama "jembatan" (didaftarkan di main.cpp).
+  if (window.QWebChannel && window.qt && qt.webChannelTransport) {
+    new QWebChannel(qt.webChannelTransport, (channel) => {
+      jembatan = channel.objects.jembatan;
+      $("tombolHitung").disabled = false;
+    });
+  } else {
+    tampilGalat("Halaman ini tidak terhubung ke C++. Buka lewat aplikasi MatrixApp.");
+  }
+</script>
+</body>
+</html>

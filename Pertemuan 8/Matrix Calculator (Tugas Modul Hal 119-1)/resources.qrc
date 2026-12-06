@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>web/index.html</file>
+        <file>app.ico</file>
+    </qresource>
+</RCC>

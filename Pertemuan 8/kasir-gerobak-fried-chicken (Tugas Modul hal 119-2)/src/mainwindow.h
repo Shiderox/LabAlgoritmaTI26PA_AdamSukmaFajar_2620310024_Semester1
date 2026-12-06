@@ -1,0 +1,20 @@
+#pragma once
+#include <QMainWindow>
+
+class QWebEngineView;
+class Halaman;
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+
+private slots:
+    void ubahFullscreen();
+
+private:
+    QWebEngineView *tampilan;
+    Halaman *halaman;
+};
