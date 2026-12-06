@@ -1,5 +1,5 @@
 Cara membuka program-nya:
-1.Install MatrixCalculator.exe nya di GitHub Saya/RepositoryLabAlgo/Release ,atau pada link berikut
+Setelah mendownload kode kode nya ini (satu folder),Install MatrixCalculator.exe nya yang ada di GitHub Saya/RepositoryLabAlgo/Release ,atau pada link berikut
 https://github.com/Shiderox/LabAlgoritmaTI26PA_AdamSukmaFajar_2620310024_Semester1/releases/tag/Qt
 
 Note : Untuk versi console nya buka MatrixConsole.exe
