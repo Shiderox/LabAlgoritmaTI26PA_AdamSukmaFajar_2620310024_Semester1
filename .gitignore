@@ -1,0 +1,21 @@
+# File kerja Ninja
+.ninja_deps
+.ninja_log
+build.ninja
+
+# File kerja CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*_autogen/
+
+# Pengaturan pribadi IDE
+CMakeLists.txt.user
+.vscode/
+.idea/
+.qtcreator/
+
+# File objek sementara
+*.o
+*.obj
